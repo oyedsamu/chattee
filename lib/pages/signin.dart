@@ -1,104 +1,89 @@
-import 'package:chattee/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 
+import '../data/chat_store.dart';
+import '../widgets/widgets.dart';
+import 'forgot_password.dart';
+import 'signup.dart';
+
 class SignIn extends StatefulWidget {
+  const SignIn({super.key});
+
   @override
-  _SignInState createState() => _SignInState();
+  State<SignIn> createState() => _SignInState();
 }
 
 class _SignInState extends State<SignIn> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_form.currentState!.validate()) return;
+    final error = StoreScope.read(context).signIn(_email.text, _password.text);
+    if (error != null) showMessage(context, error);
+  }
+
+  void _push(Widget page) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        appBar: appBarMain(context),
-        body: Container(
-          alignment: Alignment.bottomCenter,
-          padding: EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TextField(
-                  style: textColorWhite(),
-                  decoration: textFieldInputDecor("Email Address")),
-              TextField(
-                style: textColorWhite(),
-                decoration: textFieldInputDecor("Password"),
-              ),
-              SizedBox(
-                height: 8,
-              ),
-              Container(
-                alignment: Alignment.bottomRight,
-                padding: EdgeInsets.only(right: 8),
-                child: Text(
-                  "Forgot Password",
-                  style: textColorWhite(),
-                ),
-              ),
-              SizedBox(
-                height: 32,
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    gradient: LinearGradient(
-                        colors: [Color(0xff007ef4), Color(0xff2a75Bc)])),
-                width: MediaQuery.of(context).size.width,
-                child: Text(
-                  "Sign In",
-                  style: bigTextColorWhite(),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    color: Colors.white),
-                width: MediaQuery.of(context).size.width,
-                child: Text(
-                  "Sign In with Google",
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: 20.0,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              SizedBox(
-                height: 16,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Don't have an Account yet? ",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 17.0,
-                    ),
-                  ),
-                  Text(
-                    "Register Now.",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17.0,
-                        decoration: TextDecoration.underline),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 64,
-              ),
-            ],
+    return AuthPage(
+      formKey: _form,
+      children: [
+        AuthField(
+          label: 'Email Address',
+          controller: _email,
+          validator: validateEmail,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+        ),
+        AuthField(
+          label: 'Password',
+          controller: _password,
+          validator: (v) => (v ?? '').isEmpty ? 'Enter your password' : null,
+          obscure: true,
+          autofillHints: const [AutofillHints.password],
+          onSubmitted: _submit,
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => _push(const ForgotPassword()),
+            child: const Text('Forgot Password', style: textWhite),
           ),
         ),
-      ),
+        const SizedBox(height: 24),
+        GradientButton(label: 'Sign In', onTap: _submit),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text("Don't have an account yet?", style: textWhite),
+            TextButton(
+              onPressed: () => _push(const SignUp()),
+              child: const Text(
+                'Register Now',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
